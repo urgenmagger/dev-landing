@@ -1,25 +1,39 @@
 import { Router } from 'express';
+import { contactSchema } from '../schemas/contact.schema';
+import { sendContactEmails } from '../mail/mail.service';
 
 const router = Router();
 
 router.post('/contact', async (req, res) => {
   try {
-    const { name, phone, email, comment } = req.body;
+    const parsed = contactSchema.safeParse(req.body);
 
-    if (!name) {
-      res.status(400).json({ error: 'name is required' });
+    if (!parsed.success) {
+      const errors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as string;
+        errors[key] = issue.message;
+      }
+      res.status(400).json({
+        success: false,
+        message: 'Validation failed',
+        errors,
+      });
       return;
     }
-    if (!email) {
-      res.status(400).json({ error: 'email is required' });
-      return;
-    }
 
-    // TODO: implement email sending
+    await sendContactEmails(parsed.data);
 
-    res.status(200).json({ message: 'Message sent successfully' });
+    res.status(200).json({
+      success: true,
+      message: 'Message sent successfully',
+    });
   } catch (error) {
-    res.status(500).json({ error: 'Failed to send message' });
+    console.error('Contact form error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to send message',
+    });
   }
 });
 
