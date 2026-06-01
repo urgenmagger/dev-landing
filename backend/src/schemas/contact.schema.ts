@@ -1,41 +1,31 @@
 import { z } from 'zod';
-import { CONTACT_VALIDATION_LIMITS } from '../constants/validation';
+
+const LIMITS = {
+  nameMin: 2,
+  nameMax: 80,
+  phoneMin: 6,
+  phoneMax: 40,
+  commentMin: 10,
+  commentMax: 2000,
+} as const;
 
 export const contactSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(
-      CONTACT_VALIDATION_LIMITS.nameMinLength,
-      `Name must be at least ${CONTACT_VALIDATION_LIMITS.nameMinLength} characters`,
-    )
-    .max(
-      CONTACT_VALIDATION_LIMITS.nameMaxLength,
-      `Name must be at most ${CONTACT_VALIDATION_LIMITS.nameMaxLength} characters`,
-    ),
+    .min(LIMITS.nameMin, `Name must be at least ${LIMITS.nameMin} characters`)
+    .max(LIMITS.nameMax, `Name must be at most ${LIMITS.nameMax} characters`),
   phone: z
     .string()
     .trim()
-    .min(
-      CONTACT_VALIDATION_LIMITS.phoneMinLength,
-      `Phone must be at least ${CONTACT_VALIDATION_LIMITS.phoneMinLength} characters`,
-    )
-    .max(
-      CONTACT_VALIDATION_LIMITS.phoneMaxLength,
-      `Phone must be at most ${CONTACT_VALIDATION_LIMITS.phoneMaxLength} characters`,
-    ),
+    .min(LIMITS.phoneMin, `Phone must be at least ${LIMITS.phoneMin} characters`)
+    .max(LIMITS.phoneMax, `Phone must be at most ${LIMITS.phoneMax} characters`),
   email: z.string().trim().email('Invalid email'),
   comment: z
     .string()
     .trim()
-    .min(
-      CONTACT_VALIDATION_LIMITS.commentMinLength,
-      `Comment must be at least ${CONTACT_VALIDATION_LIMITS.commentMinLength} characters`,
-    )
-    .max(
-      CONTACT_VALIDATION_LIMITS.commentMaxLength,
-      `Comment must be at most ${CONTACT_VALIDATION_LIMITS.commentMaxLength} characters`,
-    ),
+    .min(LIMITS.commentMin, `Comment must be at least ${LIMITS.commentMin} characters`)
+    .max(LIMITS.commentMax, `Comment must be at most ${LIMITS.commentMax} characters`),
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;
