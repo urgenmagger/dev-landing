@@ -4,11 +4,12 @@
 
 ## Стек
 
-| Часть    | Технологии                  |
-| -------- | --------------------------- |
-| Frontend | React, TypeScript, Vite     |
-| Backend  | Node.js, Express, TypeScript |
-| Deploy   | Docker, Docker Compose      |
+| Часть    | Технологии                                     |
+| -------- | ---------------------------------------------- |
+| Frontend | React 18, TypeScript, Vite, react-hook-form, Zod |
+| Backend  | Node.js, Express, TypeScript, Nodemailer, Zod   |
+| AI       | DeepSeek API (deepseek-chat), OpenAI SDK        |
+| Deploy   | Docker, Docker Compose                          |
 
 ## Структура проекта
 
@@ -18,20 +19,36 @@ dev-landing/
 ├── README.md
 ├── backend/
 │   ├── package.json
+│   ├── tsconfig.json
 │   └── src/
 │       ├── index.ts
-│       └── routes/
-│           ├── health.routes.ts
-│           └── contact.routes.ts
+│       ├── routes/
+│       │   ├── health.routes.ts
+│       │   ├── contact.routes.ts
+│       │   └── assistant.routes.ts
+│       ├── schemas/
+│       │   ├── contact.schema.ts
+│       │   └── assistant.schema.ts
+│       ├── shared/
+│       │   └── contactSchema.ts          ← shared with frontend via alias
+│       ├── services/
+│       │   └── ai.service.ts
+│       └── mail/
+│           └── mail.service.ts
 └── frontend/
     ├── package.json
     ├── vite.config.ts
+    ├── tsconfig.json
     └── src/
         ├── api/
         │   └── contactApi.ts
         ├── components/
+        │   ├── ContactForm.tsx
+        │   └── InfoCard.tsx
+        ├── data/
+        │   └── landingContent.ts        ← all strings/constants
         ├── types/
-        │   └── contact.ts
+        │   └── contact.ts               ← re-exports from shared schema
         ├── App.tsx
         ├── main.tsx
         └── index.css
@@ -52,7 +69,6 @@ docker-compose up --build
 ## Локальный запуск
 
 **Backend:**
-
 ```bash
 cd backend
 npm install
@@ -60,29 +76,63 @@ npm run dev          # http://localhost:3001
 ```
 
 **Frontend:**
-
 ```bash
 cd frontend
 npm install
 npm run dev          # http://localhost:5173
 ```
 
-## AI integration
+## Environment variables
 
-The project includes an AI helper for the contact form. It improves the user's draft message before sending the request. The OpenAI API is called only from the backend, so the API key is not exposed in the browser.
+Backend requires a `.env` file in `backend/`:
 
-**How it works:**
-1. User types a short draft in the comment field
-2. Clicks «Улучшить с AI»
-3. Backend sends the text to OpenAI (gpt-4o-mini) with a system prompt
-4. Improved text replaces the draft in the comment field
-
-**Environment:**
 ```env
-OPENAI_API_KEY=your_openai_api_key
+# SMTP for contact form emails
+SMTP_HOST=smtp.yandex.ru
+SMTP_PORT=587
+SMTP_USER=your@email.com
+SMTP_PASS=your-app-password
+CONTACT_TO=owner@email.com
+
+# DeepSeek API for AI assistant
+DEEPSEEK_API_KEY=sk-your-deepseek-key
 ```
 
-Without the key, the endpoint returns a 503 — the rest of the form works normally.
+## Contact form implementation
+
+- **Validation**: shared Zod schema (`backend/src/shared/contactSchema.ts`) used by both frontend and backend — ensures consistent validation rules. Frontend uses `@hookform/resolvers/zod` with `react-hook-form`.
+- **Fields**: name, phone (optional, digits only), email (required), comment
+- **UX**: errors shown on blur for most fields, on-change for phone format validation. AI helper button placed under comment field.
+- **Backend**: Express route with Zod `safeParse`, Nodemailer sends email to owner and confirmation to user.
+
+## AI integration
+
+The contact form includes an AI helper that improves draft messages before submission.
+
+1. User types a short draft in the comment field
+2. Clicks «Улучшить с AI»
+3. Backend sends the text to DeepSeek API (`deepseek-chat`) with a system prompt
+4. Improved text replaces the draft
+5. Irrelevant queries (jokes, games, spam) are detected and rejected with 422
+
+The API key is used only on the backend — never exposed to the browser.
+
+### What was done with AI vs manually
+
+**AI-assisted (copilot/chat tools used to speed up boilerplate and drafts):**
+- Initial project scaffolding and boilerplate
+- CSS base styles and layout structure
+- Zod schema outlines and validation logic patterns
+- Draft text generation for landing content sections
+
+**Manually reviewed, corrected or rewritten:**
+- All project section texts (hero, stack, cases, contacts) — rewritten to match real experience
+- Contact form validation logic — migrated from hand-written to shared Zod + react-hook-form
+- AI assistant endpoint — DeepSeek integration, irrelevance filter, error handling
+- SMTP/Nodemailer configuration and diagnostics
+- Project structure decisions (shared schema placement, alias setup, splitting backend routes)
+- SVG illustrations for project cards
+- Every commit message and README
 
 <details>
 <summary>Тестовое задание</summary>
