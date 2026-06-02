@@ -82,57 +82,57 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-## Environment variables
+## Переменные окружения
 
-Backend requires a `.env` file in `backend/`:
+Бэкенду нужен `.env` файл в `backend/`:
 
 ```env
-# SMTP for contact form emails
+# SMTP для отправки писем из формы обратной связи
 SMTP_HOST=smtp.yandex.ru
 SMTP_PORT=587
 SMTP_USER=your@email.com
-SMTP_PASS=your-app-password
+SMTP_PASS=пароль-приложения
 CONTACT_TO=owner@email.com
 
-# DeepSeek API for AI assistant
-DEEPSEEK_API_KEY=sk-your-deepseek-key
+# DeepSeek API для AI-помощника
+DEEPSEEK_API_KEY=sk-твой-ключ
 ```
 
-## Contact form implementation
+## Как реализована форма обратной связи
 
-- **Validation**: shared Zod schema (`backend/src/shared/contactSchema.ts`) used by both frontend and backend — ensures consistent validation rules. Frontend uses `@hookform/resolvers/zod` with `react-hook-form`.
-- **Fields**: name, phone (optional, digits only), email (required), comment
-- **UX**: errors shown on blur for most fields, on-change for phone format validation. AI helper button placed under comment field.
-- **Backend**: Express route with Zod `safeParse`, Nodemailer sends email to owner and confirmation to user.
+- **Валидация**: общая Zod-схема (`backend/src/shared/contactSchema.ts`) используется и фронтендом, и бэкендом — правила валидации не расходятся. Фронтенд использует `@hookform/resolvers/zod` вместе с `react-hook-form`.
+- **Поля**: имя, телефон (необязательное, только цифры), email (обязательное), комментарий
+- **UX**: ошибки показываются при потере фокуса для большинства полей, для телефона — сразу при вводе. Кнопка AI-помощника под полем комментария.
+- **Бэкенд**: Express-роут с `safeParse` от Zod, Nodemailer отправляет письмо владельцу и копию пользователю.
 
-## AI integration
+## AI-интеграция
 
-The contact form includes an AI helper that improves draft messages before submission.
+В форме обратной связи есть AI-помощник, который улучшает черновик сообщения перед отправкой.
 
-1. User types a short draft in the comment field
-2. Clicks «Улучшить с AI»
-3. Backend sends the text to DeepSeek API (`deepseek-chat`) with a system prompt
-4. Improved text replaces the draft
-5. Irrelevant queries (jokes, games, spam) are detected and rejected with 422
+1. Пользователь пишет короткий черновик в поле комментария
+2. Нажимает «Улучшить с AI»
+3. Бэкенд отправляет текст в DeepSeek API (`deepseek-chat`) с системным промтом
+4. Улучшенный текст подставляется обратно в поле
+5. Нерелевантные запросы (шутки, игры, спам) определяются и отклоняются с кодом 422
 
-The API key is used only on the backend — never exposed to the browser.
+API-ключ используется только на бэкенде — в браузер не попадает.
 
-### What was done with AI vs manually
+### Что делалось с помощью AI, а что вручную
 
-**AI-assisted (copilot/chat tools used to speed up boilerplate and drafts):**
-- Initial project scaffolding and boilerplate
-- CSS base styles and layout structure
-- Zod schema outlines and validation logic patterns
-- Draft text generation for landing content sections
+**С помощью AI (copilot/чат-инструменты для ускорения бойлерплейта и драфтов):**
+- Первичное scaffolding проекта и boilerplate
+- CSS-стили и структура лейаута
+- Контуры Zod-схем и логика валидации
+- Черновики текстов для секций лендинга
 
-**Manually reviewed, corrected or rewritten:**
-- All project section texts (hero, stack, cases, contacts) — rewritten to match real experience
-- Contact form validation logic — migrated from hand-written to shared Zod + react-hook-form
-- AI assistant endpoint — DeepSeek integration, irrelevance filter, error handling
-- SMTP/Nodemailer configuration and diagnostics
-- Project structure decisions (shared schema placement, alias setup, splitting backend routes)
-- SVG illustrations for project cards
-- Every commit message and README
+**Проверено, исправлено или переписано вручную:**
+- Все тексты секций (hero, стек, кейсы, контакты) — переписаны под реальный опыт
+- Валидация формы — миграция с ручной на общую Zod + react-hook-form
+- AI-эндпоинт — интеграция с DeepSeek, фильтр нерелевантных запросов, обработка ошибок
+- SMTP/Nodemailer — настройка и диагностика
+- Архитектурные решения (размещение общей схемы, алиасы, разделение бэкенд-роутов)
+- SVG-иллюстрации для карточек проектов
+- Все коммиты и README
 
 <details>
 <summary>Тестовое задание</summary>
