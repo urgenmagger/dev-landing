@@ -49,7 +49,7 @@ export async function sendContactEmails(data: ContactInput): Promise<void> {
   const ownerHtml = `
     <h2>Новая заявка с сайта</h2>
     <p><strong>Имя:</strong> ${escapeHtml(data.name)}</p>
-    <p><strong>Телефон:</strong> ${escapeHtml(data.phone)}</p>
+    <p><strong>Телефон:</strong> ${escapeHtml(data.phone || '—')}</p>
     <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
     <p><strong>Комментарий:</strong></p>
     <p>${escapeHtml(data.comment)}</p>

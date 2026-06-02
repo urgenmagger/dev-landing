@@ -109,9 +109,12 @@ export interface LandingContent {
     };
     validation: {
       nameMin: string;
+      nameMax: string;
       phoneMin: string;
+      phoneMax: string;
       emailInvalid: string;
       commentMin: string;
+      commentMax: string;
     };
     submit: string;
     submitting: string;
@@ -323,9 +326,12 @@ export const CONTENT: LandingContent = {
     },
     validation: {
       nameMin: 'Имя должно быть не короче 2 символов',
+      nameMax: 'Имя должно быть не длиннее 80 символов',
       phoneMin: 'Телефон должен быть не короче 6 символов',
+      phoneMax: 'Телефон должен быть не длиннее 40 символов',
       emailInvalid: 'Введите корректный email',
       commentMin: 'Комментарий должен быть не короче 10 символов',
+      commentMax: 'Комментарий должен быть не длиннее 2000 символов',
     },
     submit: 'Отправить сообщение',
     submitting: 'Отправка...',

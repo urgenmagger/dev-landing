@@ -1,100 +1,43 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import type { ContactPayload } from '../types/contact';
 import { submitContact } from '../api/contactApi';
+import { contactSchema } from '@shared/contactSchema';
 import { CONTENT } from '../data/landingContent';
 
-type FormStatus = 'idle' | 'loading' | 'success' | 'error';
-
-interface FieldErrors {
-  name?: string;
-  phone?: string;
-  email?: string;
-  comment?: string;
-}
-
-const INITIAL: ContactPayload = { name: '', phone: '', email: '', comment: '' };
-const V = CONTENT.contactForm.validation;
-
-function validate(data: ContactPayload): FieldErrors {
-  const errors: FieldErrors = {};
-  const trimmed = {
-    name: data.name.trim(),
-    phone: data.phone.trim(),
-    email: data.email.trim(),
-    comment: data.comment.trim(),
-  };
-
-  if (trimmed.name.length < 2) {
-    errors.name = V.nameMin;
-  }
-  if (trimmed.phone.length < 6) {
-    errors.phone = V.phoneMin;
-  }
-  if (!trimmed.email.includes('@') || trimmed.email.length < 5) {
-    errors.email = V.emailInvalid;
-  }
-  if (trimmed.comment.length < 10) {
-    errors.comment = V.commentMin;
-  }
-
-  return errors;
-}
-
 export default function ContactForm() {
-  const [form, setForm] = useState<ContactPayload>(INITIAL);
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [status, setStatus] = useState<FormStatus>('idle');
+  const {
+    register,
+    handleSubmit,
+    reset,
+    trigger,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactPayload>({
+    resolver: zodResolver(contactSchema),
+    mode: 'onBlur',
+  });
+
   const [serverError, setServerError] = useState('');
+  const [success, setSuccess] = useState(false);
 
   const CF = CONTENT.contactForm;
 
-  const handleChange = (field: keyof ContactPayload, value: string) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[field];
-        return next;
-      });
-    }
-    if (status === 'error' || status === 'success') {
-      setStatus('idle');
-      setServerError('');
-    }
-  };
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-
-    const trimmed: ContactPayload = {
-      name: form.name.trim(),
-      phone: form.phone.trim(),
-      email: form.email.trim(),
-      comment: form.comment.trim(),
-    };
-
-    const fieldErrors = validate(trimmed);
-    if (Object.keys(fieldErrors).length > 0) {
-      setErrors(fieldErrors);
-      return;
-    }
-
-    setErrors({});
+  const clearStatus = () => {
     setServerError('');
-    setStatus('loading');
-
-    try {
-      await submitContact(trimmed);
-      setStatus('success');
-      setForm(INITIAL);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : CF.error.default;
-      setServerError(message);
-      setStatus('error');
-    }
+    setSuccess(false);
   };
 
-  const isDisabled = status === 'loading';
+  const onSubmit = async (data: ContactPayload) => {
+    clearStatus();
+    try {
+      await submitContact(data);
+      setSuccess(true);
+      reset();
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : CF.error.default);
+    }
+  };
 
   return (
     <section id="contact" className="section">
@@ -105,7 +48,7 @@ export default function ContactForm() {
         <p className="section-sub">{CF.subtitle}</p>
       </div>
 
-      <form className="contact-form" onSubmit={handleSubmit} noValidate>
+      <form className="contact-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="form-row">
           <div className="form-group">
             <label className="form-label" htmlFor="cf-name">
@@ -116,11 +59,12 @@ export default function ContactForm() {
               className={`form-input${errors.name ? ' form-input--error' : ''}`}
               type="text"
               placeholder={CF.fields.name.placeholder}
-              value={form.name}
-              onChange={(e) => handleChange('name', e.target.value)}
-              disabled={isDisabled}
+              disabled={isSubmitting}
+              {...register('name', { onChange: clearStatus })}
             />
-            {errors.name && <span className="form-error">{errors.name}</span>}
+            {errors.name?.message && (
+              <span className="form-error">{errors.name.message}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -132,11 +76,12 @@ export default function ContactForm() {
               className={`form-input${errors.phone ? ' form-input--error' : ''}`}
               type="text"
               placeholder={CF.fields.phone.placeholder}
-              value={form.phone}
-              onChange={(e) => handleChange('phone', e.target.value)}
-              disabled={isDisabled}
+              disabled={isSubmitting}
+              {...register('phone', { onChange: () => { clearStatus(); trigger('phone'); } })}
             />
-            {errors.phone && <span className="form-error">{errors.phone}</span>}
+            {errors.phone?.message && (
+              <span className="form-error">{errors.phone.message}</span>
+            )}
           </div>
         </div>
 
@@ -149,11 +94,12 @@ export default function ContactForm() {
             className={`form-input${errors.email ? ' form-input--error' : ''}`}
             type="email"
             placeholder={CF.fields.email.placeholder}
-            value={form.email}
-            onChange={(e) => handleChange('email', e.target.value)}
-            disabled={isDisabled}
+            disabled={isSubmitting}
+            {...register('email', { onChange: clearStatus })}
           />
-          {errors.email && <span className="form-error">{errors.email}</span>}
+          {errors.email?.message && (
+            <span className="form-error">{errors.email.message}</span>
+          )}
         </div>
 
         <div className="form-group">
@@ -165,14 +111,15 @@ export default function ContactForm() {
             className={`form-textarea${errors.comment ? ' form-input--error' : ''}`}
             placeholder={CF.fields.comment.placeholder}
             rows={5}
-            value={form.comment}
-            onChange={(e) => handleChange('comment', e.target.value)}
-            disabled={isDisabled}
+            disabled={isSubmitting}
+            {...register('comment', { onChange: clearStatus })}
           />
-          {errors.comment && <span className="form-error">{errors.comment}</span>}
+          {errors.comment?.message && (
+            <span className="form-error">{errors.comment.message}</span>
+          )}
         </div>
 
-        {status === 'success' && (
+        {success && (
           <div className="form-success">
             <svg className="form-success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
@@ -185,7 +132,7 @@ export default function ContactForm() {
           </div>
         )}
 
-        {status === 'error' && serverError && (
+        {serverError && (
           <div className="form-server-error">
             <svg className="form-error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
@@ -199,9 +146,9 @@ export default function ContactForm() {
         <button
           className="btn btn--primary btn--submit"
           type="submit"
-          disabled={isDisabled}
+          disabled={isSubmitting}
         >
-          {isDisabled ? (
+          {isSubmitting ? (
             <>
               <span className="spinner" />
               {CF.submitting}
