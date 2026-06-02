@@ -12,3 +12,16 @@ export async function submitContact(payload: ContactPayload): Promise<{ message:
   }
   return res.json();
 }
+
+export async function improveContactMessage(message: string): Promise<{ text: string }> {
+  const res = await fetch('/api/assistant/improve-message', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || 'Failed to improve message');
+  }
+  return data;
+}

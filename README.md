@@ -67,6 +67,23 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
+## AI integration
+
+The project includes an AI helper for the contact form. It improves the user's draft message before sending the request. The OpenAI API is called only from the backend, so the API key is not exposed in the browser.
+
+**How it works:**
+1. User types a short draft in the comment field
+2. Clicks «Улучшить с AI»
+3. Backend sends the text to OpenAI (gpt-4o-mini) with a system prompt
+4. Improved text replaces the draft in the comment field
+
+**Environment:**
+```env
+OPENAI_API_KEY=your_openai_api_key
+```
+
+Without the key, the endpoint returns a 503 — the rest of the form works normally.
+
 <details>
 <summary>Тестовое задание</summary>
 

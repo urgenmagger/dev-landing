@@ -120,6 +120,9 @@ export interface LandingContent {
     submitting: string;
     success: { title: string; detail: string };
     error: { default: string };
+    aiImprove: string;
+    aiImproving: string;
+    aiError: string;
   };
 
   footer: {
@@ -342,6 +345,9 @@ export const CONTENT: LandingContent = {
     error: {
       default: 'Не удалось отправить сообщение. Попробуйте позже.',
     },
+    aiImprove: 'Улучшить с AI',
+    aiImproving: 'AI улучшает...',
+    aiError: 'Не удалось улучшить текст. Попробуйте позже.',
   },
 
   footer: {

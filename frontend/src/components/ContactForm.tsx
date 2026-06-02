@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ContactPayload } from '../types/contact';
-import { submitContact } from '../api/contactApi';
+import { submitContact, improveContactMessage } from '../api/contactApi';
 import { contactSchema } from '@shared/contactSchema';
 import { CONTENT } from '../data/landingContent';
 
@@ -12,6 +12,8 @@ export default function ContactForm() {
     handleSubmit,
     reset,
     trigger,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ContactPayload>({
     resolver: zodResolver(contactSchema),
@@ -20,12 +22,35 @@ export default function ContactForm() {
 
   const [serverError, setServerError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
 
   const CF = CONTENT.contactForm;
+  const commentValue = watch('comment');
 
   const clearStatus = () => {
     setServerError('');
     setSuccess(false);
+    setAiError('');
+  };
+
+  const handleAiImprove = async () => {
+    const text = commentValue?.trim() || '';
+    if (text.length < 10) {
+      setAiError(CF.validation.commentMin);
+      return;
+    }
+
+    setAiError('');
+    setAiLoading(true);
+    try {
+      const { text: improved } = await improveContactMessage(text);
+      setValue('comment', improved, { shouldValidate: true });
+    } catch (err) {
+      setAiError(CF.aiError);
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const onSubmit = async (data: ContactPayload) => {
@@ -106,16 +131,36 @@ export default function ContactForm() {
           <label className="form-label" htmlFor="cf-comment">
             {CF.fields.comment.label}
           </label>
-          <textarea
-            id="cf-comment"
-            className={`form-textarea${errors.comment ? ' form-input--error' : ''}`}
-            placeholder={CF.fields.comment.placeholder}
-            rows={5}
-            disabled={isSubmitting}
-            {...register('comment', { onChange: clearStatus })}
-          />
+          <div className="form-textarea-wrapper">
+            <textarea
+              id="cf-comment"
+              className={`form-textarea${errors.comment ? ' form-input--error' : ''}`}
+              placeholder={CF.fields.comment.placeholder}
+              rows={5}
+              disabled={isSubmitting}
+              {...register('comment', { onChange: clearStatus })}
+            />
+            <button
+              type="button"
+              className="btn btn--secondary ai-helper-btn"
+              onClick={handleAiImprove}
+              disabled={isSubmitting || aiLoading}
+            >
+              {aiLoading ? (
+                <>
+                  <span className="spinner" />
+                  {CF.aiImproving}
+                </>
+              ) : (
+                CF.aiImprove
+              )}
+            </button>
+          </div>
           {errors.comment?.message && (
             <span className="form-error">{errors.comment.message}</span>
+          )}
+          {aiError && (
+            <span className="form-error">{aiError}</span>
           )}
         </div>
 

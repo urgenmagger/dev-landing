@@ -771,6 +771,16 @@ body {
   min-height: 120px;
 }
 
+.form-textarea-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-helper-btn {
+  align-self: flex-start;
+}
+
 .form-error {
   font-size: 0.75rem;
   color: var(--accent-red);
