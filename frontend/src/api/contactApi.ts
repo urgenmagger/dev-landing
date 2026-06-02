@@ -1,7 +1,9 @@
 import type { ContactPayload } from '../types/contact';
 
+const BASE = import.meta.env.VITE_API_URL || '/api';
+
 export async function submitContact(payload: ContactPayload): Promise<{ message: string }> {
-  const res = await fetch('/api/contact', {
+  const res = await fetch(`${BASE}/contact`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -14,7 +16,7 @@ export async function submitContact(payload: ContactPayload): Promise<{ message:
 }
 
 export async function improveContactMessage(message: string): Promise<{ text: string }> {
-  const res = await fetch('/api/assistant/improve-message', {
+  const res = await fetch(`${BASE}/assistant/improve-message`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message }),
